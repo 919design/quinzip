@@ -1,6 +1,7 @@
 // ProgressDialog2.cpp
 
 #include "StdAfx.h"
+#include "../Common/QuinZipBridge.h"
 
 #ifdef Z7_OLD_WIN_SDK
 #include <ShlGuid.h>
@@ -985,7 +986,7 @@ INT_PTR CProgressDialog::Create(const UString &title, NWindows::CThread &thread,
   thread.Wait_Close();
   if (!MessagesDisplayed)
   if (!g_DisableUserQuestions)
-    MessageBoxW(wndParent, L"Progress Error", L"7-Zip", MB_ICONERROR);
+    MessageBoxW(wndParent, L"Progress Error", L"QuinZip", MB_ICONERROR);
   return res;
 }
 
@@ -1019,7 +1020,7 @@ bool CProgressDialog::OnExternalCloseMessage()
   {
     MessagesDisplayed = true;
     if (fm.ErrorMessage.Title.IsEmpty())
-      fm.ErrorMessage.Title = "7-Zip";
+      fm.ErrorMessage.Title = "QuinZip";
     if (!g_DisableUserQuestions)
       MessageBoxW(*this, fm.ErrorMessage.Message, fm.ErrorMessage.Title, MB_ICONERROR);
   }
@@ -1030,7 +1031,7 @@ bool CProgressDialog::OnExternalCloseMessage()
     if (!fm.OkMessage.Message.IsEmpty())
     {
       if (fm.OkMessage.Title.IsEmpty())
-        fm.OkMessage.Title = "7-Zip";
+        fm.OkMessage.Title = "QuinZip";
       if (!g_DisableUserQuestions)
         MessageBoxW(*this, fm.OkMessage.Message, fm.OkMessage.Title, MB_OK);
     }
@@ -1305,6 +1306,8 @@ void CProgressDialog::CheckNeedClose()
 
 void CProgressDialog::ProcessWasFinished()
 {
+  if (QuinZipBridge::Session().Enabled())
+    return;
   // Set Window title here.
   if (!WaitMode)
     WaitCreating();
@@ -1416,6 +1419,37 @@ HRESULT CProgressThreadVirt::Create(const UString &title, HWND parentWindow)
   const WRes wres = thread.Create(MyThreadFunction, this);
   if (wres != 0)
     return HRESULT_FROM_WIN32(wres);
+  QuinZipBridge::Worker &bridge = QuinZipBridge::Session();
+  if (bridge.Enabled())
+  {
+    while (WaitForSingleObject(thread, 180) == WAIT_TIMEOUT)
+    {
+      UString status;
+      UInt64 completed, total;
+      {
+        NSynchronization::CCriticalSectionLock lock(Sync._cs);
+        completed = Sync._completedBytes;
+        total = Sync._totalBytes;
+        status = Sync._status;
+        if (!Sync._filePath.IsEmpty())
+        {
+          if (!status.IsEmpty())
+            status.Add_LF();
+          status += Sync._filePath;
+        }
+      }
+      if (bridge.Canceled() || !bridge.Post(QuinZipBridge::Progress, status, completed, total))
+        Sync.Set_Stopped(true);
+    }
+    for (unsigned i = 0; i < Sync.Messages.Size(); ++i)
+      bridge.Post(QuinZipBridge::Report, Sync.Messages[i]);
+    if (!Sync.FinalMessage.ErrorMessage.Message.IsEmpty())
+      bridge.Post(QuinZipBridge::Report, Sync.FinalMessage.ErrorMessage.Message);
+    if (!Sync.FinalMessage.OkMessage.Message.IsEmpty())
+      bridge.Post(QuinZipBridge::Report, Sync.FinalMessage.OkMessage.Message);
+    MessagesDisplayed = true;
+    return S_OK;
+  }
   CProgressDialog::Create(title, thread, parentWindow);
   return S_OK;
 }

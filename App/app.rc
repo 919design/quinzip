@@ -1,0 +1,4 @@
+#include "../CPP/7zip/MyVersionInfo.rc"
+MY_VERSION_INFO_APP("QuinZip", "QuinZip")
+1 ICON "../CPP/7zip/UI/FileManager/QuinZip.ico"
+101 RCDATA "Shell.xaml"

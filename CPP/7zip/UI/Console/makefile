@@ -1,4 +1,4 @@
-PROG = 7z.exe
+PROG = QuinZipCLI.exe
 CFLAGS = $(CFLAGS)  \
   -DZ7_EXTERNAL_CODECS \
 

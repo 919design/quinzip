@@ -77,6 +77,7 @@ public:
   UStringVector *ArchivePathsFull;
   const NWildcard::CCensorNode *WildcardCensor;
   const CExtractOptions *Options;
+  CDecompressStat Stat;
 
   #ifndef Z7_SFX
   CHashBundle *HashBundle;
@@ -100,8 +101,6 @@ void CThreadExtracting::ProcessWasFinished_GuiVirt()
 
 HRESULT CThreadExtracting::ProcessVirt()
 {
-  CDecompressStat Stat;
-  
   #ifndef Z7_SFX
   /*
   if (HashBundle)
@@ -179,7 +178,8 @@ HRESULT ExtractGUI(
     bool showDialog,
     bool &messageWasDisplayed,
     CExtractCallbackImp *extractCallback,
-    HWND hwndParent)
+    HWND hwndParent,
+    FString *extractedDir)
 {
   messageWasDisplayed = false;
 
@@ -293,5 +293,7 @@ HRESULT ExtractGUI(
 
   RINOK(extracter.Create(title, hwndParent))
   messageWasDisplayed = extracter.ThreadFinishedOK && extracter.MessagesDisplayed;
+  if (extractedDir && extracter.Result == S_OK && extractCallback->IsOK())
+    *extractedDir = extracter.Stat.OutputDir;
   return extracter.Result;
 }

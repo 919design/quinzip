@@ -1,6 +1,7 @@
 // Windows/Control/PropertyPage.cpp
 
 #include "StdAfx.h"
+#include "DarkMode.h"
 
 #ifndef _UNICODE
 #include "../../Common/StringConvert.h"
@@ -32,7 +33,13 @@ APIENTRY MyProperyPageProcedure(HWND dialogHWND, UINT message, WPARAM wParam, LP
     return FALSE;
   if (message == WM_INITDIALOG)
     dialog->Attach(dialogHWND);
-  try { return BoolToBOOL(dialog->OnMessage(message, wParam, lParam)); }
+  try
+  {
+    const bool handled = dialog->OnMessage(message, wParam, lParam);
+    if (message == WM_INITDIALOG && IsWindow(dialogHWND))
+      NDarkMode::Apply(GetParent(dialogHWND));
+    return BoolToBOOL(handled);
+  }
   catch(...) { return TRUE; }
 }
 

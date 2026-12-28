@@ -35,12 +35,23 @@ void ShowHelpWindow(LPCSTR)
 
 #include "../../../Windows/DLL.h"
 
-#define kHelpFileName "7-zip.chm::/"
+#include "../../../Windows/FileFind.h"
 
 void ShowHelpWindow(LPCSTR topicFile)
 {
   FString path = NWindows::NDLL::GetModuleDirPrefix();
-  path += kHelpFileName;
+  path += "7-zip.chm";
+  if (!NWindows::NFile::NFind::DoesFileExist_Raw(path))
+  {
+    MessageBoxW(NULL,
+        L"Select files and choose Add to create an archive.\n"
+        L"Open an archive and choose Extract to unpack it.\n"
+        L"Choose Test to check an archive for errors.\n\n"
+        L"For full help, place 7-zip.chm in the QuinZip folder.",
+        L"QuinZip Help", MB_OK | MB_ICONINFORMATION);
+    return;
+  }
+  path += "::/";
   path += topicFile;
  #ifdef USE_EXTERNAL_HELP
   FString prog;

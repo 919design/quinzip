@@ -20,7 +20,7 @@ Z7_EXTERNAL_CODECS
   
   1) Executable that uses external plugins must be compiled
      with Z7_EXTERNAL_CODECS defined:
-       - 7z.exe, 7zG.exe, 7zFM.exe
+       - QuinZipCLI.exe, QuinZipG.exe, QuinZip.exe
     
      Note: Z7_EXTERNAL_CODECS is used also in CPP/7zip/Common/CreateCoder.h
            that code is used in plugin module (7z.dll).

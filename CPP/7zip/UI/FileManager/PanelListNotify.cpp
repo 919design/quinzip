@@ -1,6 +1,7 @@
 // PanelListNotify.cpp
 
 #include "StdAfx.h"
+#include "../../../Windows/Control/DarkMode.h"
 
 #include "resource.h"
 
@@ -718,13 +719,13 @@ bool CPanel::OnCustomDraw(LPNMLVCUSTOMDRAW lplvcd, LRESULT &result)
     if (_mySelectMode)
     {
       if (realIndex != kParentIndex && _selectedStatusVector[realIndex])
-       lplvcd->clrTextBk = RGB(255, 192, 192);
+        lplvcd->clrTextBk = NDarkMode::Enabled() ? RGB(38, 79, 118) : RGB(255, 192, 192);
     }
 
     if (_markDeletedItems && _thereAreDeletedItems)
     {
       if (IsItem_Deleted(realIndex))
-        lplvcd->clrText = RGB(255, 0, 0);
+        lplvcd->clrText = NDarkMode::Enabled() ? RGB(255, 135, 135) : RGB(255, 0, 0);
     }
     // lplvcd->clrText = RGB(0, 0, 0);
     // result = CDRF_NEWFONT;

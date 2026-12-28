@@ -34,6 +34,7 @@ HRESULT ExtractGUI(
     bool showDialog,
     bool &messageWasDisplayed,
     CExtractCallbackImp *extractCallback,
-    HWND hwndParent = NULL);
+    HWND hwndParent = NULL,
+    FString *extractedDir = NULL);
 
 #endif

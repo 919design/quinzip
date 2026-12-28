@@ -7,6 +7,7 @@
 #endif
 
 #include "../../../Common/MyWindows.h"
+#include <shellapi.h>
 #if defined(__MINGW32__) || defined(__MINGW64__)
 #include <shlwapi.h>
 #else
@@ -20,10 +21,13 @@
 #include "../../../Common/StringConvert.h"
 
 #include "../../../Windows/FileDir.h"
+#include "../../../Windows/FileFind.h"
+#include "../../../Windows/FileName.h"
 #include "../../../Windows/NtCheck.h"
 
 #include "../Common/ArchiveCommandLine.h"
 #include "../Common/ExitCode.h"
+#include "../Common/QuinZipBridge.h"
 
 #include "../FileManager/StringUtils.h"
 #include "../FileManager/LangUtils.h"
@@ -98,8 +102,13 @@ DECLARE_AND_SET_CLIENT_VERSION_VAR
 
 static void ErrorMessage(LPCWSTR message)
 {
+  if (QuinZipBridge::Session().Enabled())
+  {
+    QuinZipBridge::Session().Post(QuinZipBridge::Report, message);
+    return;
+  }
   if (!g_DisableUserQuestions)
-    MessageBoxW(NULL, message, L"7-Zip", MB_ICONERROR | MB_OK);
+    MessageBoxW(NULL, message, L"QuinZip", MB_ICONERROR | MB_OK);
 }
 
 static void ErrorMessage(const char *s)
@@ -112,7 +121,7 @@ static void ErrorLangMessage(UINT resourceID)
   ErrorMessage(LangString(resourceID));
 }
 
-static const char * const kNoFormats = "7-Zip cannot find the code that works with archives.";
+static const char * const kNoFormats = "QuinZip cannot find the code that works with archives.";
 
 static int ShowMemErrorMessage()
 {
@@ -143,10 +152,29 @@ static int Main2()
   if (commandStrings.Size() > 0)
     commandStrings.Delete(0);
   #endif
-  if (commandStrings.Size() == 0)
+  if (!commandStrings.IsEmpty() && commandStrings[0].IsEqualTo("-qz-ui"))
   {
-    MessageBoxW(NULL, L"Specify command", L"7-Zip", 0);
-    return 0;
+    if (!QuinZipBridge::Session().Enable())
+      return NExitCode::kFatalError;
+    commandStrings.Delete(0);
+  }
+  if (!QuinZipBridge::Session().Enabled() || commandStrings.IsEmpty())
+    return NExitCode::kUserError;
+
+  // This graphical-only switch is passed by QuinZip Modern. Leave paths
+  // after the end-of-switches marker untouched.
+  bool openExtractedFolder = false;
+  for (unsigned i = 0; i < commandStrings.Size();)
+  {
+    if (commandStrings[i].IsEqualTo("--"))
+      break;
+    if (commandStrings[i].IsEqualTo("-qz-open-output"))
+    {
+      openExtractedFolder = true;
+      commandStrings.Delete(i);
+    }
+    else
+      ++i;
   }
 
   CArcCmdLineOptions options;
@@ -179,8 +207,7 @@ static int Main2()
     codecs->GetCodecsErrorMessage(s);
     if (!s.IsEmpty())
     {
-      if (!g_DisableUserQuestions)
-        MessageBoxW(NULL, s, L"7-Zip", MB_ICONERROR);
+      ErrorMessage(s);
     }
   }
   #endif
@@ -195,7 +222,7 @@ static int Main2()
     #ifdef Z7_EXTERNAL_CODECS
     if (!codecs->MainDll_ErrorPath.IsEmpty())
     {
-      UString s ("7-Zip cannot load module: ");
+      UString s ("QuinZip cannot load module: ");
       s += fs2us(codecs->MainDll_ErrorPath);
       throw s;
     }
@@ -313,6 +340,7 @@ static int Main2()
 
     ecs->MultiArcMode = (ArchivePathsSorted.Size() > 1);
 
+    FString extractedDir;
     HRESULT result = ExtractGUI(
           // EXTERNAL_CODECS_VARS_L
           codecs,
@@ -324,7 +352,8 @@ static int Main2()
           #ifndef Z7_SFX
           hb_ptr,
           #endif
-          options.ShowDialog, messageWasDisplayed, ecs);
+          options.ShowDialog, messageWasDisplayed, ecs, NULL,
+          openExtractedFolder ? &extractedDir : NULL);
     if (result != S_OK)
     {
       if (result != E_ABORT && messageWasDisplayed)
@@ -333,6 +362,15 @@ static int Main2()
     }
     if (!ecs->IsOK())
       return NExitCode::kFatalError;
+    if (!extractedDir.IsEmpty())
+    {
+      UString folder = fs2us(extractedDir);
+      const unsigned rootSize = NFile::NName::GetRootPrefixSize(folder);
+      while (folder.Len() > rootSize && IS_PATH_SEPAR(folder.Back()))
+        folder.DeleteBack();
+      if (NFile::NFind::DoesDirExist_FollowLink(us2fs(folder)))
+        ShellExecuteW(NULL, L"open", folder, NULL, NULL, SW_SHOWNORMAL);
+    }
   }
   else if (options.Command.IsFromUpdateGroup())
   {

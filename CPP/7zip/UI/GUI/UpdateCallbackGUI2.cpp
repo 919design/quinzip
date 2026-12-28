@@ -1,6 +1,7 @@
 // UpdateCallbackGUI2.cpp
 
 #include "StdAfx.h"
+#include "../Common/QuinZipBridge.h"
 
 #include "../FileManager/LangUtils.h"
 #include "../FileManager/PasswordDialog.h"
@@ -49,8 +50,20 @@ HRESULT CUpdateCallbackGUI2::SetOperation_Base(UInt32 notifyOp, const wchar_t *n
 }
 
 
-HRESULT CUpdateCallbackGUI2::ShowAskPasswordDialog()
+HRESULT CUpdateCallbackGUI2::ShowAskPasswordDialog(bool creating)
 {
+  if (QuinZipBridge::Session().Enabled())
+  {
+    wchar_t response[QuinZipBridge::MaxText] = {};
+    const QuinZipBridge::Answer answer = QuinZipBridge::Session().Ask(QuinZipBridge::Password, NULL, response, creating);
+    if (answer == QuinZipBridge::Accept)
+    {
+      Password = response;
+      PasswordIsDefined = true;
+    }
+    SecureZeroMemory(response, sizeof(response));
+    return PasswordIsDefined ? S_OK : E_ABORT;
+  }
   CPasswordDialog dialog;
   ProgressDialog->WaitCreating();
   if (dialog.Create(*ProgressDialog) != IDOK)

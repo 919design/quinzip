@@ -156,4 +156,10 @@ C_OBJS = \
 !include "../../LzmaDec.mak"
 !include "../../Sha256.mak"
 
+!IFNDEF UNDER_CE
+CFLAGS = $(CFLAGS) -DQUINZIP_DARK
+WIN_CTRL_OBJS = $(WIN_CTRL_OBJS) $O\DarkMode.obj
+LIBS = $(LIBS) uxtheme.lib dwmapi.lib gdi32.lib
+!ENDIF
+
 !include "../../7zip.mak"

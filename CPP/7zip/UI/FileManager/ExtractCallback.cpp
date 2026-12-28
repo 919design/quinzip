@@ -1,6 +1,7 @@
 // ExtractCallback.cpp
 
 #include "StdAfx.h"
+#include "../Common/QuinZipBridge.h"
 
 #include "../../../Common/ComTry.h"
 #include "../../../Common/IntToString.h"
@@ -203,6 +204,27 @@ Z7_COM7F_IMF(CExtractCallbackImp::AskOverwrite(
     const wchar_t *newName, const FILETIME *newTime, const UInt64 *newSize,
     Int32 *answer))
 {
+  if (QuinZipBridge::Session().Enabled())
+  {
+    UString paths(existName);
+    paths.Add_LF();
+    paths += newName;
+    wchar_t response[QuinZipBridge::MaxText];
+    switch (QuinZipBridge::Session().Ask(QuinZipBridge::Overwrite, paths, response,
+        existSize ? *existSize : static_cast<UInt64>(-1),
+        newSize ? *newSize : static_cast<UInt64>(-1)))
+    {
+      case QuinZipBridge::Replace:    *answer = NOverwriteAnswer::kYes; return S_OK;
+      case QuinZipBridge::ReplaceAll: *answer = NOverwriteAnswer::kYesToAll; return S_OK;
+      case QuinZipBridge::Skip:       *answer = NOverwriteAnswer::kNo; return S_OK;
+      case QuinZipBridge::SkipAll:    *answer = NOverwriteAnswer::kNoToAll; return S_OK;
+      case QuinZipBridge::Rename:     *answer = NOverwriteAnswer::kAutoRename; return S_OK;
+      case QuinZipBridge::Cancel:
+      case QuinZipBridge::Accept: break;
+    }
+    *answer = NOverwriteAnswer::kCancel;
+    return E_ABORT;
+  }
   COverwriteDialog dialog;
 
   dialog.OldFileInfo.SetTime2(existTime);
@@ -683,6 +705,19 @@ HRESULT CExtractCallbackImp::SetPassword(const UString &password)
 Z7_COM7F_IMF(CExtractCallbackImp::CryptoGetTextPassword(BSTR *password))
 {
   PasswordWasAsked = true;
+  if (!PasswordIsDefined && QuinZipBridge::Session().Enabled())
+  {
+    wchar_t response[QuinZipBridge::MaxText] = {};
+    const QuinZipBridge::Answer answer = QuinZipBridge::Session().Ask(QuinZipBridge::Password, _currentArchivePath, response);
+    if (answer == QuinZipBridge::Accept)
+    {
+      Password = response;
+      PasswordIsDefined = true;
+    }
+    SecureZeroMemory(response, sizeof(response));
+    if (!PasswordIsDefined)
+      return E_ABORT;
+  }
   if (!PasswordIsDefined)
   {
     CPasswordDialog dialog;
@@ -1057,6 +1092,23 @@ Z7_COM7F_IMF(CExtractCallbackImp::RequestMemoryUse(
   }
 
   const UInt32 required_GB = (UInt32)((requiredSize + ((1u << 30) - 1)) >> 30);
+
+  if (QuinZipBridge::Session().Enabled())
+  {
+    if ((flags & NRequestMemoryUseFlags::k_IsReport) == 0)
+    {
+      wchar_t response[QuinZipBridge::MaxText];
+      if (QuinZipBridge::Session().Ask(QuinZipBridge::Memory, path, response,
+          requiredSize, *allowedSize) == QuinZipBridge::Accept)
+      {
+        *allowedSize = requiredSize;
+        *answerFlags = NRequestMemoryAnswerFlags::k_Allow;
+        return S_OK;
+      }
+    }
+    *answerFlags = NRequestMemoryAnswerFlags::k_Stop;
+    return E_ABORT;
+  }
 
   CMemDialog dialog;
   dialog.Limit_GB = limit_GB;

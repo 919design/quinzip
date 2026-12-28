@@ -1,6 +1,7 @@
 // App.cpp
 
 #include "StdAfx.h"
+#include "../../../Windows/Control/DarkMode.h"
 
 #include "resource.h"
 #include "OverwriteDialogRes.h"
@@ -149,6 +150,7 @@ static void CreateToolbar(HWND parent,
   toolBar.Attach(::CreateWindowEx(0, TOOLBARCLASSNAME, NULL, 0
       | WS_CHILD
       | WS_VISIBLE
+      | (NDarkMode::Enabled() ? CCS_NODIVIDER : 0)
       | TBSTYLE_FLAT
       | TBSTYLE_TOOLTIPS
       | TBSTYLE_WRAPABLE
@@ -218,6 +220,34 @@ static void SetButtonText(int commandID, UString &s)
   SetButtonText(commandID, g_ArchiveButtons, Z7_ARRAY_SIZE(g_ArchiveButtons), s);
 }
 
+// Both toolbar sizes use the same 16-color palette. Keep the magenta mask.
+static void SetDarkToolbarColors(HBITMAP bitmap)
+{
+  const HDC dc = CreateCompatibleDC(NULL);
+  if (!dc) return;
+  const HGDIOBJ previous = SelectObject(dc, bitmap);
+  RGBQUAD colors[16];
+  if (GetDIBColorTable(dc, 0, 16, colors) == 16)
+  {
+    const COLORREF palette[] =
+    {
+      RGB(19, 22, 27), RGB(225, 83, 99), RGB(63, 176, 120), RGB(214, 174, 85),
+      RGB(156, 156, 255), RGB(189, 127, 255), RGB(80, 193, 212), RGB(146, 157, 168),
+      RGB(197, 205, 215), RGB(255, 113, 123), RGB(82, 222, 157), RGB(255, 209, 100),
+      RGB(102, 177, 255), RGB(255, 0, 255), RGB(83, 229, 220), RGB(244, 247, 255)
+    };
+    for (unsigned i = 0; i < Z7_ARRAY_SIZE(palette); i++)
+    {
+      colors[i].rgbRed = GetRValue(palette[i]);
+      colors[i].rgbGreen = GetGValue(palette[i]);
+      colors[i].rgbBlue = GetBValue(palette[i]);
+    }
+    SetDIBColorTable(dc, 0, 16, colors);
+  }
+  SelectObject(dc, previous);
+  DeleteDC(dc);
+}
+
 static void AddButton(
     NControl::CImageList &imageList,
     NControl::CToolBar &toolBar,
@@ -236,12 +266,12 @@ static void AddButton(
     but.iString = (INT_PTR)(LPCWSTR)s;
 
   but.iBitmap = imageList.GetImageCount();
-  HBITMAP b = ::LoadBitmap(g_hInstance,
-      large ?
-      MAKEINTRESOURCE(butInfo.BitmapResID):
-      MAKEINTRESOURCE(butInfo.Bitmap2ResID));
+  const UINT bitmapId = large ? butInfo.BitmapResID : butInfo.Bitmap2ResID;
+  HBITMAP b = (HBITMAP)LoadImageW(g_hInstance, MAKEINTRESOURCEW(bitmapId),
+      IMAGE_BITMAP, 0, 0, LR_CREATEDIBSECTION);
   if (b)
   {
+    if (NDarkMode::Enabled()) SetDarkToolbarColors(b);
     imageList.AddMasked(b, RGB(255, 0, 255));
     ::DeleteObject(b);
   }
@@ -269,6 +299,7 @@ void CApp::ReloadToolbars()
       for (i = 0; i < Z7_ARRAY_SIZE(g_StandardButtons); i++)
         AddButton(_buttonsImageList, _toolBar, g_StandardButtons[i], ShowButtonsLables, LargeButtons);
 
+    NDarkMode::Apply(_toolBar);
     _toolBar.AutoSize();
   }
 }
@@ -963,8 +994,9 @@ void CApp::OnNotify(int /* ctrlID */, LPNMHDR pnmh)
 void CApp::RefreshTitle(bool always)
 {
   UString path = GetFocusedPanel()._currentFolderPrefix;
-  if (path.IsEmpty())
-    path = "7-Zip"; // LangString(IDS_APP_TITLE);
+  if (!path.IsEmpty())
+    path += " - ";
+  path += "QuinZip";
   if (!always && path == PrevTitle)
     return;
   PrevTitle = path;

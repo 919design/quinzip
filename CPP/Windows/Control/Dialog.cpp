@@ -1,6 +1,7 @@
 // Windows/Control/Dialog.cpp
 
 #include "StdAfx.h"
+#include "DarkMode.h"
 
 // #include "../../Windows/DLL.h"
 
@@ -43,7 +44,13 @@ DialogProcedure(HWND dialogHWND, UINT message, WPARAM wParam, LPARAM lParam)
      the dialog manager performs the default dialog operation in response to the message.
   */
 
-  try { return BoolToBOOL(dialog->OnMessage(message, wParam, lParam)); }
+  try
+  {
+    const bool handled = dialog->OnMessage(message, wParam, lParam);
+    if (message == WM_INITDIALOG && IsWindow(dialogHWND))
+      NDarkMode::Apply(dialogHWND);
+    return BoolToBOOL(handled);
+  }
   catch(...) { return TRUE; }
 }
 

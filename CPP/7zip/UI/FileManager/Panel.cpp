@@ -1,6 +1,7 @@
 // Panel.cpp
 
 #include "StdAfx.h"
+#include "../../../Windows/Control/DarkMode.h"
 
 #include <windowsx.h>
 
@@ -69,7 +70,7 @@ HWND CPanel::GetParent() const
   return h ? h : _mainWindow;
 }
 
-#define kClassName L"7-Zip::Panel"
+#define kClassName L"QuinZip::Panel"
 
 
 HRESULT CPanel::Create(HWND mainWindow, HWND parentWindow, UINT id,
@@ -411,7 +412,7 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
   */
 
   DWORD exStyle;
-  exStyle = WS_EX_CLIENTEDGE;
+  exStyle = NDarkMode::Enabled() ? 0 : WS_EX_CLIENTEDGE;
 
   if (!_listView.CreateEx(exStyle, style, 0, 0, 116, 260,
       *this, (HMENU)(UINT_PTR)(_baseID + 1), g_hInstance, NULL))
@@ -461,13 +462,13 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
 
     _headerReBar.Attach(::CreateWindowEx(WS_EX_TOOLWINDOW,
       REBARCLASSNAME,
-      NULL, WS_VISIBLE | WS_BORDER | WS_CHILD |
+      NULL, WS_VISIBLE | (NDarkMode::Enabled() ? 0 : WS_BORDER) | WS_CHILD |
       WS_CLIPCHILDREN | WS_CLIPSIBLINGS
       | CCS_NODIVIDER
       | CCS_NOPARENTALIGN
       | CCS_TOP
       | RBS_VARHEIGHT
-      | RBS_BANDBORDERS
+      | (NDarkMode::Enabled() ? 0 : RBS_BANDBORDERS)
       ,0,0,0,0, *this, NULL, g_hInstance, NULL));
   }
 
@@ -580,6 +581,7 @@ bool CPanel::OnCreate(CREATESTRUCT * /* createStruct */)
 
   const int sizes[] = {220, 320, 420, -1};
   _statusBar.SetParts(4, sizes);
+  NDarkMode::Apply(*this);
   // _statusBar2.SetParts(5, sizes);
 
   /*
@@ -754,14 +756,14 @@ bool CPanel::OnCommand(unsigned code, unsigned itemID, LPARAM lParam, LRESULT &r
 void CPanel::MessageBox_Info(LPCWSTR message, LPCWSTR caption) const
   { ::MessageBoxW((HWND)*this, message, caption, MB_OK); }
 void CPanel::MessageBox_Warning(LPCWSTR message) const
-  { ::MessageBoxW((HWND)*this, message, L"7-Zip", MB_OK | MB_ICONWARNING); }
+  { ::MessageBoxW((HWND)*this, message, L"QuinZip", MB_OK | MB_ICONWARNING); }
 */
 
 void CPanel::MessageBox_Error_Caption(LPCWSTR message, LPCWSTR caption) const
   { ::MessageBoxW((HWND)*this, message, caption, MB_OK | MB_ICONSTOP); }
 
 void CPanel::MessageBox_Error(LPCWSTR message) const
-  { MessageBox_Error_Caption(message, L"7-Zip"); }
+  { MessageBox_Error_Caption(message, L"QuinZip"); }
 
 static UString ErrorHResult_To_Message(HRESULT errorCode)
 {
@@ -776,7 +778,7 @@ void CPanel::MessageBox_Error_HRESULT_Caption(HRESULT errorCode, LPCWSTR caption
 }
 
 void CPanel::MessageBox_Error_HRESULT(HRESULT errorCode) const
-  { MessageBox_Error_HRESULT_Caption(errorCode, L"7-Zip"); }
+  { MessageBox_Error_HRESULT_Caption(errorCode, L"QuinZip"); }
 
 void CPanel::MessageBox_Error_2Lines_Message_HRESULT(LPCWSTR message, HRESULT errorCode) const
 {
@@ -790,7 +792,7 @@ void CPanel::MessageBox_LastError(LPCWSTR caption) const
   { MessageBox_Error_HRESULT_Caption(GetLastError_noZero_HRESULT(), caption); }
 
 void CPanel::MessageBox_LastError() const
-  { MessageBox_LastError(L"7-Zip"); }
+  { MessageBox_LastError(L"QuinZip"); }
 
 void CPanel::MessageBox_Error_LangID(UINT resourceID) const
   { MessageBox_Error(LangString(resourceID)); }
@@ -1146,7 +1148,7 @@ void CPanel::TestArchives()
     
     extracter.ProgressDialog.CompressingMode = false;
     extracter.ProgressDialog.MainWindow = GetParent();
-    extracter.ProgressDialog.MainTitle = "7-Zip"; // LangString(IDS_APP_TITLE);
+    extracter.ProgressDialog.MainTitle = "QuinZip"; // LangString(IDS_APP_TITLE);
     extracter.ProgressDialog.MainAddTitle = title + L' ';
     
     extracter.ExtractCallbackSpec->OverwriteMode = NExtract::NOverwriteMode::kAskBefore;

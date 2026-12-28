@@ -10,7 +10,7 @@ Z7_EXTERNAL_CODECS
     - "Codecs"  subdir
   The order of check:
     1) directory of client executable
-    2) WIN32: directory for REGISTRY item [HKEY_*\Software\7-Zip\Path**]
+    2) WIN32: directory for REGISTRY item [HKEY_*\Software\QuinZip\Path**]
        The order for HKEY_* : Path** :
          - HKEY_CURRENT_USER  : PathXX
          - HKEY_LOCAL_MACHINE : PathXX
@@ -79,7 +79,7 @@ static CFSTR const kMainDll =
 
 #ifdef _WIN32
 
-static LPCTSTR const kRegistryPath = TEXT("Software") TEXT(STRING_PATH_SEPARATOR) TEXT("7-zip");
+static LPCTSTR const kRegistryPath = TEXT("Software") TEXT(STRING_PATH_SEPARATOR) TEXT("QuinZip");
 static LPCWSTR const kProgramPathValue = L"Path";
 static LPCWSTR const kProgramPath2Value = L"Path"
   #ifdef _WIN64

@@ -1,6 +1,7 @@
 // UpdateCallbackGUI.cpp
 
 #include "StdAfx.h"
+#include "../Common/QuinZipBridge.h"
 
 #include "../../../Common/IntToString.h"
 #include "../../../Common/StringConvert.h"
@@ -214,6 +215,8 @@ HRESULT CUpdateCallbackGUI::Open_SetCompleted(const UInt64 * /* numFiles */, con
 HRESULT CUpdateCallbackGUI::Open_CryptoGetTextPassword(BSTR *password)
 {
   PasswordWasAsked = true;
+  if (QuinZipBridge::Session().Enabled() && !PasswordIsDefined)
+    RINOK(ShowAskPasswordDialog(false))
   return CryptoGetTextPassword2(NULL, password);
 }
 

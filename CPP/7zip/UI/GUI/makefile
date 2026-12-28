@@ -1,4 +1,4 @@
-PROG = 7zG.exe
+PROG = QuinZipEngine.exe
 CFLAGS = $(CFLAGS) \
   -DZ7_LANG \
   -DZ7_EXTERNAL_CODECS \
@@ -144,5 +144,11 @@ C_OBJS = \
 
 !include "../../Crc.mak"
 !include "../../Sort.mak"
+
+!IFNDEF UNDER_CE
+CFLAGS = $(CFLAGS) -DQUINZIP_DARK
+WIN_CTRL_OBJS = $(WIN_CTRL_OBJS) $O\DarkMode.obj
+LIBS = $(LIBS) uxtheme.lib dwmapi.lib gdi32.lib
+!ENDIF
 
 !include "../../7zip.mak"

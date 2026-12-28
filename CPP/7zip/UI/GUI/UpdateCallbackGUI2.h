@@ -47,7 +47,7 @@ public:
   void Init();
 
   HRESULT SetOperation_Base(UInt32 notifyOp, const wchar_t *name, bool isDir);
-  HRESULT ShowAskPasswordDialog();
+  HRESULT ShowAskPasswordDialog(bool creating = true);
 };
 
 #endif

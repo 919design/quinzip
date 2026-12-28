@@ -1,0 +1,5 @@
+/build/
+/CPP/7zip/UI/*/x64/
+/CPP/7zip/Bundles/*/x64/
+/Modern/obj/
+/App/obj/

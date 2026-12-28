@@ -44,7 +44,8 @@ static HRESULT DecompressArchive(
     IFolderArchiveExtractCallback *callbackFAE,
     CArchiveExtractCallback *ecs,
     UString &errorMessage,
-    UInt64 &stdInProcessed)
+    UInt64 &stdInProcessed,
+    FString *resolvedOutputDir)
 {
   const CArc &arc = arcLink.Arcs.Back();
   stdInProcessed = 0;
@@ -206,6 +207,9 @@ static HRESULT DecompressArchive(
     SetErrorMessage("Cannot create output directory", outDir, res, errorMessage);
     return res;
   }
+
+  if (resolvedOutputDir && !options.TestMode && !options.StdOutMode)
+    *resolvedOutputDir = outDir;
 
   ecs->Init(
       options.NtOptions,
@@ -565,7 +569,8 @@ HRESULT Extract(
         options,
         calcCrc,
         extractCallback, faeCallback, ecs,
-        errorMessage, packProcessed))
+        errorMessage, packProcessed,
+        arcPaths.Size() == 1 ? &st.OutputDir : NULL))
 
     if (!options.StdInMode)
       packProcessed = fi.Size + arcLink.VolumesSize;
