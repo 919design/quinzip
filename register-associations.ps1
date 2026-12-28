@@ -1,7 +1,10 @@
-param([string]$AppDirectory = (Join-Path $env:LOCALAPPDATA 'Programs\QuinZip'))
+param(
+    [string]$AppDirectory = (Join-Path $env:LOCALAPPDATA 'Programs\QuinZip'),
+    [switch]$Remove
+)
 
 $ErrorActionPreference = 'Stop'
-$exe = (Resolve-Path -LiteralPath (Join-Path $AppDirectory 'QuinZip.exe')).ProviderPath
+$exe = if (!$Remove) { (Resolve-Path -LiteralPath (Join-Path $AppDirectory 'QuinZip.exe')).ProviderPath }
 $registry = [Microsoft.Win32.Registry]::CurrentUser
 $classes = 'Software\Classes'
 $capabilities = 'Software\QuinZip\Capabilities'
@@ -35,6 +38,29 @@ $extensions = [ordered]@{
     '.lzh' = 'LZH archive'
     '.lzma' = 'LZMA archive'
     '.taz' = 'Compressed TAR archive'
+}
+
+if ($Remove) {
+    foreach ($extension in $extensions.Keys) {
+        foreach ($id in "QuinZip$extension", "$legacyProduct$extension") {
+            $registry.DeleteSubKeyTree("$classes\$id", $false)
+            $openWith = $registry.OpenSubKey("$classes\$extension\OpenWithProgids", $true)
+            if ($openWith) {
+                try { $openWith.DeleteValue($id, $false) }
+                finally { $openWith.Dispose() }
+            }
+        }
+    }
+    foreach ($key in "$classes\$application", "$classes\$legacyApplication", $capabilities) {
+        $registry.DeleteSubKeyTree($key, $false)
+    }
+    $registered = $registry.OpenSubKey('Software\RegisteredApplications', $true)
+    if ($registered) {
+        try { $registered.DeleteValue('QuinZip', $false) }
+        finally { $registered.Dispose() }
+    }
+    Write-Output 'Removed the QuinZip file type registration.'
+    return
 }
 
 function Set-QuinZipValue($Path, $Name, $Value, $Kind = 'String') {

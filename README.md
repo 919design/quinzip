@@ -13,7 +13,7 @@ Read code without extracting it. Powered by the 7-Zip engine.
 ![UI](https://img.shields.io/badge/UI-WinUI%203-6d4aff)
 [![License](https://img.shields.io/badge/license-LGPL%20%2B%20unRAR%20restriction-green)](#license)
 
-[Features](#features) · [Build](#getting-started) · [Shortcuts](#keyboard-shortcuts) · [License](#license)
+[Features](#features) · [Download](#download) · [Build](#building-from-source) · [Shortcuts](#keyboard-shortcuts) · [License](#license)
 
 <img src="DOC/screenshots/main.png" alt="QuinZip browsing a ZIP archive with a syntax-highlighted Python file in the preview pane">
 
@@ -67,10 +67,21 @@ Archive editing, checksums, split and combine, links, alternate data streams and
 > [!NOTE]
 > Browsing split-volume archives is not supported. You can still test and extract them from the first volume.
 
-## Getting started
+## Download
 
-> [!IMPORTANT]
-> There are no prebuilt downloads yet, so QuinZip needs to be built from source.
+Get the latest version from [**Releases**](https://github.com/919design/quinzip/releases/latest). Windows 10 version 2004 or later, x64.
+
+| Download | How to use it |
+| --- | --- |
+| `QuinZip-…-x64-setup.exe` | Run it and click through. Installs for your account only, with no administrator prompt. |
+| `QuinZip-…-x64-portable.zip` | Extract anywhere and run `QuinZip\QuinZip.exe`. Nothing to install. |
+
+The portable copy still saves preferences in the registry under `HKEY_CURRENT_USER\Software\QuinZip`.
+
+> [!NOTE]
+> The downloads are not code signed, so Windows SmartScreen may warn you. Choose **More info → Run anyway**.
+
+## Building from source
 
 ### Requirements
 
@@ -87,16 +98,16 @@ cd quinzip
 .\build\QuinZip\QuinZip.exe
 ```
 
-`build.cmd` builds the engine tools if they are missing. Run `build-engine.cmd` after changing engine code. Keep the whole `build\QuinZip` folder together if you move it.
+`package.ps1` turns the build into the portable ZIP and installer ([Inno Setup 6](https://jrsoftware.org/isinfo.php) required). `build.cmd` builds the engine tools if they are missing. Run `build-engine.cmd` after changing engine code. Keep the whole `build\QuinZip` folder together if you move it.
 
 ## Windows integration
 
-Both scripts apply to your Windows account only and are copied into the build folder.
+The installer offers both of these. For a portable copy, run the scripts from its folder. They apply to your Windows account only.
 
 | Script | Purpose |
 | --- | --- |
 | `register-explorer.ps1` | Adds **Show more options → QuinZip** commands. Use `-Remove` to undo. |
-| `register-associations.ps1 -AppDirectory <folder>` | Registers QuinZip so you can pick it in Windows Default Apps. |
+| `register-associations.ps1 -AppDirectory <folder>` | Registers QuinZip so you can pick it in Windows Default Apps. Use `-Remove` to undo. |
 
 ## Keyboard shortcuts
 
