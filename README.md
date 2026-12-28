@@ -1,47 +1,84 @@
+<div align="center">
+
+<img src="DOC/screenshots/icon.png" alt="" width="96">
+
 # QuinZip
 
 **A dark, compact archive manager for Windows, built for programmers.**
 
-QuinZip is an independent fork of [7-Zip 26.06](https://github.com/ip7z/7zip/tree/26.06). The archive formats and compression engine are 7-Zip's, unchanged. The classic Win32 file manager has been replaced with a native WinUI 3 app written in C++/WinRT.
+Read code without extracting it. Powered by the 7-Zip engine.
 
-![Syntax-highlighted preview of a Python file](DOC/screenshots/text-preview.png)
+![Platform](https://img.shields.io/badge/platform-Windows%20x64-0078D4)
+![Engine](https://img.shields.io/badge/engine-7--Zip%2026.06-2b2b2b)
+![UI](https://img.shields.io/badge/UI-WinUI%203-6d4aff)
+[![License](https://img.shields.io/badge/license-LGPL%20%2B%20unRAR%20restriction-green)](#license)
 
-## What's different from 7-Zip
+[Features](#features) · [Build](#getting-started) · [Shortcuts](#keyboard-shortcuts) · [License](#license)
 
-### Interface
-- Dark, compact WinUI 3 design with tabs, breadcrumbs and a Quick access sidebar
-- Optional comfortable row spacing and resizable columns
-- Progress, password, overwrite and test-result dialogs inside the app
-- A separate Settings window
-- Mouse Back and Forward buttons
+<img src="DOC/screenshots/main.png" alt="QuinZip browsing a ZIP archive with a syntax-highlighted Python file in the preview pane">
 
-### Previews
-- Read text and source code straight from an archive, with syntax highlighting, line numbers and search (**F3**)
-- Docked preview pane (**Alt+P**) for text, images and PDF pages, with a draggable divider
-- Pane state and width are remembered between sessions
+</div>
 
-### Code-friendly file icons
-Matching icons for Lua, Python, JavaScript, TypeScript, C++, Rust and other source and config files. They can be switched off independently of the Windows icons.
+## Overview
 
-![Appearance settings with code file icons](DOC/screenshots/settings.png)
+QuinZip is an independent fork of [7-Zip 26.06](https://github.com/ip7z/7zip/tree/26.06). It keeps 7-Zip's archive formats and compression engine and replaces the classic Win32 file manager with a native WinUI 3 app written in C++/WinRT.
 
-### Everyday workflow
-- Browse encrypted file names and archives nested inside archives
-- Drag a box to select several items, then drag them into File Explorer to extract or copy just those
-- Queue several operations and cancel or remove them
-- A destination pane for choosing where to extract (**F9**)
-- File Explorer opens the destination after extraction
-- Right-click commands in Explorer to extract, test or create ZIP and 7z archives
+## Features
 
-Archive editing, checksums, split and combine, links, alternate data streams and the benchmark carry over from 7-Zip. Browsing split-volume archives is not supported; testing and extracting them from the first volume is.
+### Preview without extracting
 
-## Build
+- Syntax-highlighted text and source code, straight from the archive
+- A resizable preview pane (**Alt+P**) for text, images and PDF pages, remembered between sessions
+- A full viewer (**F3**) with line numbers, search, and language and encoding selection
 
-There are no prebuilt downloads yet. You need:
+<div align="center">
+<img src="DOC/screenshots/text-preview.png" alt="Full text preview window with line numbers and search" width="720">
+</div>
+
+### Made for code
+
+Lua, Python, JavaScript, TypeScript, C++, Rust and other source and config files get their own matching icons. You can turn them off independently of the Windows icons.
+
+<div align="center">
+<img src="DOC/screenshots/settings.png" alt="Appearance settings showing the code file icons" width="720">
+</div>
+
+### A modern interface
+
+| | |
+| --- | --- |
+| **Layout** | Dark and compact, with tabs, breadcrumbs, Quick access and resizable columns |
+| **Dialogs** | Progress, passwords, overwrite choices and test results stay inside the app |
+| **Settings** | A dedicated window, including a comfortable row spacing option |
+| **Navigation** | Mouse Back and Forward buttons and full keyboard shortcuts |
+
+### Faster everyday work
+
+| | |
+| --- | --- |
+| **Partial extraction** | Drag a box around several items and drop them into File Explorer |
+| **Deep browsing** | Open archives inside archives and unlock encrypted file names |
+| **Job queue** | Line up operations, then cancel or remove them as needed |
+| **Destination pane** | Choose where to extract alongside the file list (**F9**) |
+| **Explorer menu** | Extract, test, or create ZIP and 7z archives from the right-click menu |
+
+Archive editing, checksums, split and combine, links, alternate data streams and the benchmark carry over from 7-Zip.
+
+> [!NOTE]
+> Browsing split-volume archives is not supported. You can still test and extract them from the first volume.
+
+## Getting started
+
+> [!IMPORTANT]
+> There are no prebuilt downloads yet, so QuinZip needs to be built from source.
+
+### Requirements
 
 - Windows x64
 - Visual Studio 2022 or Build Tools with **Desktop development with C++** (MSVC v143), MSBuild and a recent Windows SDK
 - Internet access for the first build, which fetches NuGet packages and Scintilla/SciTE
+
+### Build and run
 
 ```powershell
 git clone https://github.com/919design/quinzip.git
@@ -61,7 +98,7 @@ Both scripts apply to your Windows account only and are copied into the build fo
 | `register-explorer.ps1` | Adds **Show more options → QuinZip** commands. Use `-Remove` to undo. |
 | `register-associations.ps1 -AppDirectory <folder>` | Registers QuinZip so you can pick it in Windows Default Apps. |
 
-## Shortcuts
+## Keyboard shortcuts
 
 | Keys | Action |
 | --- | --- |
@@ -81,12 +118,12 @@ The engine folder includes `QuinZipCLI.exe`, which takes the usual 7-Zip command
 .\build\QuinZipEngine\QuinZipCLI.exe x example.7z -oexample
 ```
 
-## Tests
+## Testing
 
 `test-app.ps1`, `test-app-tools.ps1` and `test-app-selection.ps1` drive the real app, so they need an interactive desktop.
 
-## Credits and licensing
+## License
 
-Based on [7-Zip](https://7-zip.org) by Igor Pavlov. QuinZip is not affiliated with or endorsed by the 7-Zip project.
+QuinZip is based on [7-Zip](https://7-zip.org) by Igor Pavlov. QuinZip is not affiliated with or endorsed by the 7-Zip project.
 
 7-Zip is mostly GNU LGPL, with some files under other terms, including the unRAR restriction. See [LICENSE](LICENSE), [License.txt](DOC/License.txt), [copying.txt](DOC/copying.txt) and [unRarLicense.txt](DOC/unRarLicense.txt). Text preview uses [Scintilla and SciTE](https://www.scintilla.org/License.txt).
