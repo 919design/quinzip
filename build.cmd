@@ -4,7 +4,7 @@ pushd "%~dp0" || exit /b 1
 set "components=7z.dll 7z.sfx 7zCon.sfx QuinZipCLI.exe QuinZipEngine.exe License.txt copying.txt unRarLicense.txt"
 set "needEngine="
 for %%F in (%components%) do if not exist "build\QuinZipEngine\%%F" set "needEngine=1"
-if defined needEngine call build-engine.cmd || goto :failed
+if defined needEngine call "%~dp0build-engine.cmd" || goto :failed
 set "vswhere=%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe"
 set "vsPath="
 for /f "usebackq tokens=*" %%I in (`"%vswhere%" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath`) do set "vsPath=%%I"
