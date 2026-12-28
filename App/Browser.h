@@ -920,7 +920,7 @@ struct Browser {
         get<Image>(L"PreviewVisual").Source(nullptr);
         show(get<Image>(L"PreviewVisual"), false);
         show(get<RichEditBox>(L"PreviewText"), false);
-        show(panel(L"PreviewControls"), false);
+        show(get<Grid>(L"PreviewControls"), false);
         show(button(L"PreviewWindow"), false);
         show(button(L"PreviewUnlock"), false);
         show(button(L"PreviewPrevPage"), false);
@@ -1171,7 +1171,7 @@ struct Browser {
                     get<ComboBox>(L"PreviewEncoding").SelectedIndex(0);
                     settingPreviewControls = false;
                     paneData = std::move(data);
-                    show(panel(L"PreviewControls"), true);
+                    show(get<Grid>(L"PreviewControls"), true);
                     show(button(L"PreviewWindow"), true);
                     applyPaneText(formatted);
                     co_return;

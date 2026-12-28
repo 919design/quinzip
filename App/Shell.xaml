@@ -268,10 +268,11 @@
               <Button x:Name="PreviewWindow" Grid.Column="1" Style="{StaticResource Tool}" Visibility="Collapsed" ToolTipService.ToolTip="Open text in a larger preview" AutomationProperties.Name="Open larger text preview"><FontIcon Glyph="&#xE8A7;" FontSize="14"/></Button>
               <Button x:Name="PreviewClose" Grid.Column="2" Style="{StaticResource Tool}" ToolTipService.ToolTip="Close preview pane" AutomationProperties.Name="Close preview pane"><FontIcon Glyph="&#xE711;" FontSize="12"/></Button>
             </Grid>
-            <StackPanel x:Name="PreviewControls" Grid.Row="1" Margin="7,6" Orientation="Horizontal" Spacing="6" Visibility="Collapsed">
-              <ComboBox x:Name="PreviewSyntax" Width="140" FontSize="12" ToolTipService.ToolTip="Syntax highlighting" AutomationProperties.Name="Preview syntax"/>
-              <ComboBox x:Name="PreviewEncoding" Width="124" FontSize="12" ToolTipService.ToolTip="Text encoding" AutomationProperties.Name="Preview encoding"/>
-            </StackPanel>
+            <Grid x:Name="PreviewControls" Grid.Row="1" Margin="7,6" ColumnSpacing="6" Visibility="Collapsed">
+              <Grid.ColumnDefinitions><ColumnDefinition Width="*" MaxWidth="160"/><ColumnDefinition Width="*" MaxWidth="160"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+              <ComboBox x:Name="PreviewSyntax" HorizontalAlignment="Stretch" FontSize="12" ToolTipService.ToolTip="Syntax highlighting" AutomationProperties.Name="Preview syntax"/>
+              <ComboBox x:Name="PreviewEncoding" Grid.Column="1" HorizontalAlignment="Stretch" FontSize="12" ToolTipService.ToolTip="Text encoding" AutomationProperties.Name="Preview encoding"/>
+            </Grid>
             <RichEditBox x:Name="PreviewText" Grid.Row="2" Margin="0" Padding="9,5" BorderThickness="0" Background="#171A21"
                 IsReadOnly="True" IsSpellCheckEnabled="False" FontFamily="Consolas" TextWrapping="NoWrap" UseSystemFocusVisuals="True"
                 ScrollViewer.HorizontalScrollBarVisibility="Auto" AutomationProperties.Name="Text preview" Visibility="Collapsed">
