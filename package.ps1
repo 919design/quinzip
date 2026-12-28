@@ -1,5 +1,5 @@
 # Builds the portable ZIP and the installer into build\release. Run build.cmd first.
-param([string]$Version = '1.0.0')
+param([string]$Version = '1.0.1')
 
 $ErrorActionPreference = 'Stop'
 $source = Join-Path $PSScriptRoot 'build\QuinZip'

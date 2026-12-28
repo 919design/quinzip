@@ -1,6 +1,6 @@
 ; Built by package.ps1. Installs for the current user only, so no administrator prompt.
 #ifndef AppVersion
-  #define AppVersion "1.0.0"
+  #define AppVersion "1.0.1"
 #endif
 
 [Setup]
@@ -43,3 +43,5 @@ Filename: "{app}\QuinZip.exe"; Description: "Open QuinZip"; Flags: postinstall n
 [UninstallRun]
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\register-associations.ps1"" -Remove"; Flags: runhidden; Tasks: associate; RunOnceId: "Associations"
 Filename: "{sys}\WindowsPowerShell\v1.0\powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\register-explorer.ps1"" -Remove"; Flags: runhidden; Tasks: explorer; RunOnceId: "Explorer"
+
+#include "obsolete.iss"

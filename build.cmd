@@ -20,6 +20,7 @@ copy /y "register-explorer.ps1" "build\QuinZip\" >nul || goto :failed
 copy /y "register-associations.ps1" "build\QuinZip\" >nul || goto :failed
 set /p crt=<"%vsPath%\VC\Auxiliary\Build\Microsoft.VCRedistVersion.default.txt"
 copy /y "%vsPath%\VC\Redist\MSVC\%crt%\x64\Microsoft.VC143.CRT\*.dll" "build\QuinZip\" >nul || goto :failed
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%CD%\trim.ps1" -AppDirectory "%CD%\build\QuinZip" || goto :failed
 echo Built "%CD%\build\QuinZip\QuinZip.exe"
 popd
 exit /b 0
